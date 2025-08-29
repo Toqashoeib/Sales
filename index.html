@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تسجيل مبيعات </title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --muted: #94a3b8;
+            --text: #e5e7eb;
+            --accent: #22d3ee;
+            --accent-2: #a78bfa;
+            --danger: #ef4444;
+            --ok: #10b981;
+            --border: #1f2937;
+            --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: radial-gradient(1200px 800px at 80% -10%, rgba(167, 139, 250, .15), transparent 60%),
+                radial-gradient(1000px 700px at -20% 110%, rgba(34, 211, 238, .12), transparent 60%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 16px
+        }
+
+        header {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px
+        }
+
+        h1 {
+            font-size: clamp(22px, 2.6vw, 32px);
+            margin: 0;
+            letter-spacing: .4px
+        }
+
+        .badge {
+            font-size: 12px;
+            color: var(--bg);
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            padding: 6px 10px;
+            border-radius: 999px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 18px
+        }
+
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .0));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow)
+        }
+
+        form {
+            padding: 18px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px
+        }
+
+        @media (max-width:700px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #0b1220;
+            color: var(--text);
+            outline: none
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, .12)
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            background: #0b1220;
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .2s;
+            font-size: 13px
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent)
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, rgba(34, 211, 238, .15), rgba(167, 139, 250, .15));
+            border-color: transparent
+        }
+
+        .btn.danger {
+            border-color: rgba(239, 68, 68, .35);
+            color: #fecaca
+        }
+
+        .summary {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .table-wrap {
+            padding: 18px
+        }
+
+        .day-block {
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .day-header {
+            background: #0b1220;
+            padding: 10px 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .day-total {
+            font-size: 14px;
+            color: var(--accent)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        thead th {
+            background: #111827;
+            text-align: right;
+            font-weight: 600;
+            padding: 10px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        tbody td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, .1)
+        }
+
+        tbody tr:hover {
+            background: rgba(148, 163, 184, .05)
+        }
+
+        .empty {
+            padding: 24px;
+            text-align: center;
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <h1>تسجيل المبيعات اليومية ل سيل ايتوال</h1>
+        </header>
+        <div class="grid">
+            <section class="card">
+                <form id="saleForm">
+                    <h2 style="margin:4px 0 14px; font-size:18px">أضِف عملية بيع</h2>
+                    <div class="form-grid">
+                        <div><label for="date">التاريخ</label><input id="date" name="date" type="date" required /></div>
+                        <div><label for="item">الصنف</label><input id="item" name="item" type="text" required /></div>
+                        <div><label for="price">السعر</label><input id="price" name="price" type="number" step="0.01"
+                                required /></div>
+                        <div><label for="method">طريقة الدفع</label><select id="method" name="method" required>
+                                <option>كاش</option>
+                                <option>انستا باي</option>
+                                <option>محفظة</option>
+                                <option>فيزا</option>
+                            </select></div>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn primary">➕ إضافة العملية</button>
+                        <button type="button" id="exportCsv" class="btn">⬇️ تصدير CSV</button>
+                        <button type="button" id="clearAll" class="btn danger"> حذف الكل</button>
+                    </div>
+                    <div class="summary" id="overallTotal"></div>
+                </form>
+            </section>
+            <section class="card">
+                <div class="table-wrap">
+                    <h2 style="margin:4px 0 14px; font-size:18px">السجل</h2>
+                    <div id="tableContainer"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+<script>
+    const API_URL = "YOUR_SCRIPT_URL"; // ← هنا حطي لينك الـ Web App اللي طلعلك
+
+    const el = {
+        date: document.getElementById('date'),
+        item: document.getElementById('item'),
+        price: document.getElementById('price'),
+        method: document.getElementById('method'),
+        form: document.getElementById('saleForm'),
+        tableContainer: document.getElementById('tableContainer'),
+        exportCsv: document.getElementById('exportCsv'),
+        clearAll: document.getElementById('clearAll'),
+        overallTotal: document.getElementById('overallTotal')
+    };
+    el.date.valueAsDate = new Date();
+
+    function formatMoney(n) {
+        return Number(n || 0).toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م"
+    }
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>\"]+/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]))
+    }
+
+    // ✅ تحميل البيانات من Google Sheets
+    async function load() {
+        const res = await fetch(API_URL);
+        let data = await res.json();
+        data.shift(); // شيل العناوين
+        return data.map(r => ({
+            id: r[0],
+            date: r[1],
+            item: r[2],
+            price: parseFloat(r[3]),
+            method: r[4]
+        }));
+    }
+
+    async function render() {
+        const data = await load();
+        if (!data.length) {
+            el.tableContainer.innerHTML = '<div class="empty">لا توجد عمليات بعد</div>';
+            el.overallTotal.textContent = '';
+            return;
+        }
+        const grouped = {};
+        data.forEach(r => { if (!grouped[r.date]) grouped[r.date] = []; grouped[r.date].push(r) });
+        let html = '';
+        let grandTotal = 0;
+        Object.keys(grouped).sort((a, b) => b.localeCompare(a)).forEach(date => {
+            const rows = grouped[date].map(r => `
+                <tr>
+                    <td>${escapeHtml(r.item)}</td>
+                    <td>${formatMoney(r.price)}</td>
+                    <td>${r.method}</td>
+                    <td><button class='btn danger' data-del='${r.id}'>حذف</button></td>
+                </tr>
+            `).join('');
+            const total = grouped[date].reduce((s, r) => s + Number(r.price), 0);
+            grandTotal += total;
+            html += `
+                <div class="day-block">
+                  <div class="day-header">
+                    <span>${date}</span>
+                    <span class="day-total">إجمالي: ${formatMoney(total)}</span>
+                  </div>
+                  <table>
+                    <thead><tr><th>الصنف</th><th>السعر</th><th>طريقة الدفع</th><th>إجراءات</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div>
+            `;
+        });
+        el.tableContainer.innerHTML = html;
+        el.overallTotal.textContent = `إجمالي كل الأيام: ${formatMoney(grandTotal)}`;
+
+        // 🗑️ حذف عملية
+        el.tableContainer.querySelectorAll('[data-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.getAttribute('data-del');
+                await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "delete", id })
+                });
+                render();
+            });
+        });
+    }
+
+    // ➕ إضافة عملية
+    el.form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const record = {
+            action: "add",
+            id: crypto.randomUUID(),
+            date: el.date.value,
+            item: el.item.value.trim(),
+            price: Number(el.price.value),
+            method: el.method.value
+        };
+        await fetch(API_URL, { method: "POST", body: JSON.stringify(record) });
+        render();
+        el.item.value = '';
+        el.price.value = '';
+        el.item.focus();
+    });
+
+    // 🚮 حذف كل العمليات
+    el.clearAll.addEventListener('click', async () => {
+        if (confirm('مسح كل السجلات؟')) {
+            const data = await load();
+            for (const r of data) {
+                await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "delete", id: r.id })
+                });
+            }
+            render();
+        }
+    });
+
+    render();
+</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</body>
+
+</html>
